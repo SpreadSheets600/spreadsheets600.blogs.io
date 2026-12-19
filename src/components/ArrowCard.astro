@@ -34,7 +34,7 @@ const isLink = entry.collection === "links";
     <div class="text-base font-semibold text-black sm:text-lg dark:text-white">
       {entry.data.title}
     </div>
-    <div class="text-xs text-black/75 sm:text-sm dark:text-white/75">
+    <div class="line-clamp-2 text-xs text-black/75 sm:text-sm dark:text-white/75">
       {entry.data.description || (entry.body ? truncateText(stripMarkdown(entry.body)) : "")}
     </div>
   </div>
