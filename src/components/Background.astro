@@ -76,6 +76,9 @@
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
+    /* Same as the portfolio: blur keeps remote wallpapers (some contain text) from fighting the content */
+    filter: blur(10px);
+    transform: scale(1.05);
     opacity: 0;
     transition: opacity 1s ease-in-out;
   }
@@ -89,6 +92,6 @@
     inset: 0;
     background:
       radial-gradient(60% 60% at 50% 10%, rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.08)),
-      rgba(0, 0, 0, 0.8);
+      rgba(0, 0, 0, 0.85);
   }
 </style>
