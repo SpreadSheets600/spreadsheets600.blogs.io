@@ -1,5 +1,7 @@
 import type { Metadata, Site, Socials } from "@types";
 
+export const PORTFOLIO_URL = "https://spreadsheets600.xyz";
+
 export const SITE: Site = {
   TITLE: "SpreadSheets600",
   DESCRIPTION: "SpreadSheets600 is a personal blog exploring Linux, coding, gaming, anime, and creative tech. Discover articles, curated links, and useful AI prompts from a passionate developer.",

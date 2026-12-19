@@ -8,7 +8,7 @@ import cloudflare from "@astrojs/cloudflare";
 
 // https://astro.build/config
 export default defineConfig({
-  site: "http://blogs.spreadsheets600.buzz",
+  site: "https://blogs.spreadsheets600.xyz",
   integrations: [sitemap(), mdx(), pagefind()],
 
   vite: {
