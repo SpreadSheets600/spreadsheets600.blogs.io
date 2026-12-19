@@ -1,202 +1,88 @@
+import path from "node:path";
+import sharp from "sharp";
+
 interface OGOptions {
   title: string;
   type: "Blog" | "Link" | "Prompt" | "Home";
   tags?: string[];
-  description?: string;
 }
 
-const FONT_STACK = "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
+const W = 1200;
+const H = 630;
+const PAD = 80;
 
-function escapeXml(str: string): string {
-  return str
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&apos;");
-}
+// Share images are prerendered at build time from the project root, so these resolve from there.
+// sharp/pango cannot load .woff, hence the TTF copies of the site's Poppins.
+const BOLD = path.resolve("src/assets/fonts/Poppins-Bold.ttf");
+const MEDIUM = path.resolve("src/assets/fonts/Poppins-Medium.ttf");
+const AVATAR = path.resolve("src/assets/avatar.png");
 
-function wrapText(text: string, maxCharsPerLine: number): string {
-  const words = text.split(" ");
-  const lines: string[] = [];
-  let currentLine = "";
+const LABEL: Record<OGOptions["type"], string> = {
+  Blog: "Blog post",
+  Link: "Link",
+  Prompt: "Prompt",
+  Home: "Notes, links and prompts",
+};
 
-  for (const word of words) {
-    if ((currentLine + " " + word).trim().length <= maxCharsPerLine) {
-      currentLine += (currentLine ? " " : "") + word;
-    } else {
-      if (currentLine) lines.push(currentLine);
-      currentLine = word;
-    }
-  }
-  if (currentLine) lines.push(currentLine);
-  return lines.join("\n");
-}
+const escapeMarkup = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-function stringToHash(str: string): number {
-  let hash = 0;
-  for (let i = 0; i < str.length; i++) {
-    const char = str.charCodeAt(i);
-    hash = (hash << 5) - hash + char;
-    hash = hash & hash;
-  }
-  return Math.abs(hash);
-}
+const text = (value: string, fontfile: string, size: number, alpha: number, width: number) =>
+  sharp({
+    text: {
+      text: `<span foreground="#ffffff" fgalpha="${alpha}%">${escapeMarkup(value)}</span>`,
+      // The Medium file registers as its own family, so it is named as one (trailing comma ends the family list).
+      font: fontfile === BOLD ? `Poppins Bold ${size}` : `Poppins Medium, ${size}`,
+      fontfile,
+      width,
+      wrap: "word",
+      rgba: true,
+      spacing: Math.round(size * 0.15),
+    },
+  })
+    .png()
+    .toBuffer({ resolveWithObject: true });
 
-const PALETTES = [
-  ["#FF0080", "#7928CA", "#FF0080"],
-  ["#00DFD8", "#007CF0", "#00DFD8"],
-  ["#FF4D4D", "#F9CB28", "#FF4D4D"],
-  ["#00F260", "#0575E6", "#00F260"],
-  ["#8A2387", "#E94057", "#F27121"],
-  ["#4158D0", "#C850C0", "#FFCC70"],
-  ["#0093E9", "#80D0C7", "#0093E9"],
-  ["#85FFBD", "#FFFB7D", "#85FFBD"],
-  ["#fa709a", "#fee140", "#fa709a"],
-];
-
-function getDynamicBlobs(title: string): string {
-  const hash = stringToHash(title);
-  const colors = PALETTES[hash % PALETTES.length];
-  
-  // Deterministic random positions based on hash
-  const cx1 = 150 + (hash % 300);
-  const cy1 = 100 + ((hash >> 2) % 200);
-  const r1 = 300 + ((hash >> 4) % 150);
-
-  const cx2 = 800 + ((hash >> 6) % 300);
-  const cy2 = 400 + ((hash >> 8) % 200);
-  const r2 = 350 + ((hash >> 10) % 150);
-
-  const cx3 = 600 + ((hash >> 12) % 200) * (hash % 2 === 0 ? 1 : -1);
-  const cy3 = 250 + ((hash >> 14) % 200);
-  const r3 = 250 + ((hash >> 16) % 150);
-
-  return `
-    <circle cx="${cx1}" cy="${cy1}" r="${r1}" fill="${colors[0]}" opacity="0.65" filter="url(#blur)" />
-    <circle cx="${cx2}" cy="${cy2}" r="${r2}" fill="${colors[1]}" opacity="0.65" filter="url(#blur)" />
-    <circle cx="${cx3}" cy="${cy3}" r="${r3}" fill="${colors[2] || colors[0]}" opacity="0.5" filter="url(#blur)" />
-  `;
-}
-
-function getTypeIcon(type: string): string {
-  switch (type) {
-    case "Blog":
-      return `<svg width="20" height="20" viewBox="0 0 256 256" fill="none"><path d="M88 176h80M88 128h80M88 80h48" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><path d="M160 40h40a8 8 0 0 1 8 8v160a8 8 0 0 1-8 8H56a8 8 0 0 1-8-8V48a8 8 0 0 1 8-8h40" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-    case "Link":
-      return `<svg width="20" height="20" viewBox="0 0 256 256" fill="none"><path d="M132 96h24a36 36 0 0 1 0 72h-24M124 160h-24a36 36 0 0 1 0-72h24" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><path d="M92 128h72" stroke="currentColor" stroke-width="16" stroke-linecap="round"/></svg>`;
-    case "Prompt":
-      return `<svg width="20" height="20" viewBox="0 0 256 256" fill="none"><polyline points="96 64 160 128 96 192" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-    default:
-      return `<svg width="20" height="20" viewBox="0 0 256 256" fill="none"><path d="M128 48v160M48 128h160" stroke="currentColor" stroke-width="16" stroke-linecap="round"/></svg>`;
-  }
-}
-
-export function generateOGImage(options: OGOptions): string {
-  const { title, type, tags = [], description } = options;
-  const escapedTitle = escapeXml(title);
-  const escapedDesc = description ? escapeXml(description) : "";
-
-  let maxChars = 28;
-  let titleFontSize = 72;
-  let lineHeight = 88;
-
-  if (title.length > 50) {
-    maxChars = 38;
-    titleFontSize = 54;
-    lineHeight = 68;
-  }
-
-  const wrappedTitle = wrapText(escapedTitle, maxChars);
-  const titleLines = wrappedTitle.split("\n").slice(0, 4);
-
-  const titleY = titleLines.length >= 3 ? 200 : 250;
-
-  const typeColors: Record<string, string> = {
-    Blog: "#60a5fa",
-    Link: "#a78bfa",
-    Prompt: "#34d399",
-    Home: "#fbbf24",
-  };
-  const accent = typeColors[type] || "#ffffff";
-
-  // Use string interpolation properly, escaping any SVG backticks or dollars that aren't variables
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-  <defs>
-    <filter id="blur" x="-50%" y="-50%" width="200%" height="200%">
-      <feGaussianBlur stdDeviation="100" />
-    </filter>
-    <pattern id="dots" x="0" y="0" width="24" height="24" patternUnits="userSpaceOnUse">
-      <circle cx="2" cy="2" r="1.2" fill="rgba(255,255,255,0.12)" />
-    </pattern>
-    <linearGradient id="glassGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="rgba(255,255,255,0.08)" />
-      <stop offset="100%" stop-color="rgba(255,255,255,0.02)" />
-    </linearGradient>
-    <linearGradient id="textGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#FFFFFF" />
-      <stop offset="100%" stop-color="#E4E4E7" />
-    </linearGradient>
-  </defs>
-
-  <!-- Base dark background -->
-  <rect width="1200" height="630" fill="#09090b" />
-
-  <!-- Colorful blurred blobs -->
-  ${getDynamicBlobs(title)}
-
-  <!-- Dot pattern overlay -->
-  <rect width="1200" height="630" fill="url(#dots)" />
-
-  <!-- Main Glass Card -->
-  <g>
-    <!-- Dark semi-transparent base for readability -->
-    <rect x="60" y="60" width="1080" height="510" rx="32" fill="rgba(9, 9, 11, 0.65)" />
-    <!-- Glass sheen -->
-    <rect x="60" y="60" width="1080" height="510" rx="32" fill="url(#glassGradient)" stroke="rgba(255,255,255,0.12)" stroke-width="2" />
-    
-    <!-- Accent Top Line -->
-    <rect x="110" y="60" width="120" height="3" fill="${accent}" />
-    
-    <!-- Header / Type Badge -->
-    <g transform="translate(120, 120)">
-      <rect x="0" y="0" width="130" height="36" rx="18" fill="${accent}" fill-opacity="0.15" stroke="${accent}" stroke-opacity="0.3" stroke-width="1" />
-      <g transform="translate(14, 8)" color="${accent}">${getTypeIcon(type)}</g>
-      <text x="42" y="24" font-family="${FONT_STACK}" font-size="15" font-weight="600" fill="${accent}" letter-spacing="1.5">${type.toUpperCase()}</text>
-    </g>
-
-    <!-- Site Branding -->
-    <text x="1020" y="142" font-family="${FONT_STACK}" font-size="20" font-weight="600" fill="rgba(255,255,255,0.4)" text-anchor="end" letter-spacing="1">SpreadSheets600</text>
-
-    <!-- Title -->
-    <g transform="translate(120, ${titleY})">
-      ${titleLines
-        .map(
-          (line, i) =>
-            `<text x="0" y="${i * lineHeight}" font-family="${FONT_STACK}" font-size="${titleFontSize}" font-weight="800" fill="url(#textGradient)" letter-spacing="-0.02em">${line}</text>`
-        )
-        .join("\\n      ")}
-    </g>
-
-    <!-- Tags -->
-    ${
-      tags.length > 0
-        ? `<g transform="translate(120, 480)">
-        ${tags
-          .slice(0, 5)
-          .map((tag, i) => {
-            const tagW = tag.length * 10 + 32;
-            const xPos = i > 0 ? tags.slice(0, i).reduce((sum, t) => sum + t.length * 10 + 32 + 16, 0) : 0;
-            return `
-          <g transform="translate(${xPos}, 0)">
-            <rect x="0" y="0" width="${tagW}" height="32" rx="8" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
-            <text x="${tagW / 2}" y="21" font-family="${FONT_STACK}" font-size="14" font-weight="500" fill="rgba(255,255,255,0.7)" text-anchor="middle">${escapeXml(tag)}</text>
-          </g>`;
-          })
-          .join("")}
-      </g>`
-        : ""
-    }
+// Same mark as the favicon: a selected spreadsheet cell with its fill handle, over a faint grid.
+const background = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">
+  <rect width="${W}" height="${H}" fill="#0a0a0a"/>
+  <g stroke="#fff" stroke-opacity=".045" stroke-width="1.5">
+    ${Array.from({ length: 9 }, (_, i) => `<path d="M${(i + 1) * 120} 0v${H}"/>`).join("")}
+    ${Array.from({ length: 4 }, (_, i) => `<path d="M0 ${(i + 1) * 126}h${W}"/>`).join("")}
+  </g>
+  <rect x="24" y="24" width="${W - 48}" height="${H - 48}" rx="28" fill="none" stroke="#fff" stroke-opacity=".1" stroke-width="2"/>
+  <g transform="translate(${PAD} ${PAD}) scale(0.75)">
+    <rect width="64" height="64" rx="14" fill="#0a0a0a" stroke="#fff" stroke-opacity=".15" stroke-width="2"/>
+    <rect x="12.5" y="20.5" width="39" height="23" fill="#fff" fill-opacity=".08" stroke="#fff" stroke-width="4"/>
+    <rect x="46" y="38" width="11" height="11" rx="1.5" fill="#fff" stroke="#0a0a0a" stroke-width="2.5"/>
   </g>
 </svg>`;
+
+export async function renderOGImage({ title, type, tags = [] }: OGOptions): Promise<Buffer> {
+  const titleWidth = W - PAD * 2 - 140;
+
+  // Shrink long titles until they fit in about three lines.
+  let titleImage = await text(title, BOLD, 64, 100, titleWidth);
+  for (const size of [56, 48, 42]) {
+    if (titleImage.info.height <= 260) break;
+    titleImage = await text(title, BOLD, size, 100, titleWidth);
+  }
+
+  // Text layers render one at a time: registering font files from parallel renders races and falls back to a system font.
+  const label = await text(`SpreadSheets600  ·  ${LABEL[type]}`, MEDIUM, 22, 60, 800);
+  const footer = await text(tags.length ? tags.slice(0, 4).map((tag) => `#${tag}`).join("   ") : "blogs.spreadsheets600.xyz", MEDIUM, 22, 45, 900);
+  const avatar = await sharp(AVATAR)
+    .resize(112, 112, { kernel: "nearest" })
+    .composite([{ input: Buffer.from('<svg width="112" height="112"><rect width="112" height="112" rx="22"/></svg>'), blend: "dest-in" }])
+    .png()
+    .toBuffer();
+
+  return sharp(Buffer.from(background))
+    .composite([
+      { input: label.data, left: PAD + 68, top: PAD + 24 - Math.round(label.info.height / 2) },
+      { input: avatar, left: W - PAD - 112, top: PAD - 8 },
+      { input: titleImage.data, left: PAD, top: Math.round((H - titleImage.info.height) / 2) + 10 },
+      { input: footer.data, left: PAD, top: H - PAD - footer.info.height + 6 },
+    ])
+    .png()
+    .toBuffer();
 }

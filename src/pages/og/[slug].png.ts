@@ -1,7 +1,5 @@
 import { getCollection } from "astro:content";
-import { generateOGImage } from "@lib/og";
-import { SITE } from "@consts";
-import sharp from "sharp";
+import { renderOGImage } from "@lib/og";
 import type { APIRoute, GetStaticPaths } from "astro";
 
 type OGProps = {
@@ -53,7 +51,7 @@ export const getStaticPaths = (async () => {
   const homePath = {
     params: { slug: "home" },
     props: {
-      title: SITE.TITLE,
+      title: "Notes & rambles",
       type: "Home" as const,
       tags: [],
     } satisfies OGProps,
@@ -65,9 +63,7 @@ export const getStaticPaths = (async () => {
 export const GET: APIRoute<OGProps> = async ({ props }) => {
   const { title, type, tags } = props;
 
-  const svg = generateOGImage({ title, type, tags });
-
-  const png = await sharp(Buffer.from(svg)).png().toBuffer();
+  const png = await renderOGImage({ title, type, tags });
 
   return new Response(new Uint8Array(png), {
     headers: {
