@@ -1,7 +1,7 @@
 ---
 import Layout from "@layouts/Layout.astro";
 import Container from "@components/Container.astro";
-import { SITE, HOME } from "@consts";
+import { HOME, PORTFOLIO_URL, SITE } from "@consts";
 import ArrowCard from "@components/ArrowCard.astro";
 import Link from "@components/Link.astro";
 import SocialLinks from "@components/SocialLinks.astro";
@@ -31,19 +31,22 @@ const prompts: CollectionEntry<"prompts">[] = (
 <Layout title={HOME.TITLE} description={HOME.DESCRIPTION}>
   <Container>
     <div class="space-y-16" data-pagefind-ignore>
-      <section class="animate">
-        <div id="about" class="card-shell-lg card-pad">
-          <header class="mb-4 sm:mb-5">
-            <h1 class="text-2xl font-bold text-white sm:text-3xl flex items-center gap-2">
-              {SITE.TITLE} <i class="ph ph-flask text-2xl"></i>
-            </h1>
-          </header>
-
-          <section class="text-base leading-relaxed text-white/80 sm:text-lg">
-            <p>
-              Welcome to my blog &mdash; a place where I write about whatever&rsquo;s on my mind. <strong class="text-white">Linux</strong>, <strong class="text-white">coding</strong>, <strong class="text-white">gaming</strong>, <strong class="text-white">anime</strong>, personal stories &mdash; if it interests me, it&rsquo;ll end up here. Check out my <Link href="/blog">blog posts</Link>, useful <Link href="/links">links</Link>, and <Link href="/prompts">prompts</Link>.
-            </p>
-          </section>
+      <section class="animate grid items-center gap-10 py-4 sm:py-8 lg:grid-cols-[1fr_auto] lg:gap-16">
+        <div class="order-2 flex flex-col items-center text-center lg:order-1 lg:items-start lg:text-left">
+          <h1 class="text-4xl font-bold leading-[1.05] tracking-tight text-white sm:text-6xl">Notes &amp; rambles</h1>
+          <p class="mt-5 max-w-xl text-base text-white/75 sm:text-lg">
+            Where I write about <strong class="font-medium text-white">Linux</strong>, <strong class="font-medium text-white">code</strong>, <strong class="font-medium text-white">games</strong> and <strong class="font-medium text-white">anime</strong>, and keep the links and prompts worth coming back to.
+          </p>
+          <div class="mt-8 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
+            <a href="/blog" class="btn-solid">Read the posts <i class="ph ph-arrow-right"></i></a>
+            <a href={PORTFOLIO_URL} target="_blank" rel="noopener noreferrer" class="btn-outline">About me <i class="ph ph-arrow-up-right"></i></a>
+          </div>
+        </div>
+        <div class="order-1 flex justify-center lg:order-2">
+          <button type="button" id="avatar" class="avatar-btn relative rounded-3xl outline-none focus-visible:ring-2 focus-visible:ring-white/40" aria-label="Say hi">
+            <img src="https://avatars.githubusercontent.com/u/115402296?v=4&s=480" width="240" height="240" alt="SpreadSheets600's pixel-art avatar" class="h-36 w-36 rounded-3xl object-cover ring-1 ring-white/15 sm:h-48 sm:w-48 lg:h-56 lg:w-56" style="image-rendering: pixelated" />
+            <span id="avatar-bubble" class="avatar-bubble absolute -top-3 left-1/2 whitespace-nowrap rounded-xl border border-white/15 bg-black/80 px-3 py-1.5 text-xs text-white shadow-lg backdrop-blur" aria-live="polite"></span>
+          </button>
         </div>
       </section>
 
@@ -116,3 +119,68 @@ const prompts: CollectionEntry<"prompts">[] = (
     </div>
   </Container>
 </Layout>
+
+<script>
+  const QUIPS = ["hi! o/", "half-written drafts: 2", "yes, I use Linux btw", "try the search up top", "probably writing, maybe gaming"];
+
+  // Rebound on every page load because the client router swaps pages without reloading scripts.
+  document.addEventListener("astro:page-load", () => {
+    const avatar = document.getElementById("avatar");
+    const bubble = document.getElementById("avatar-bubble");
+    if (!avatar || !bubble) return;
+    let quip = -1;
+    let hideTimer: number | undefined;
+    avatar.addEventListener("click", () => {
+      quip = (quip + 1) % QUIPS.length;
+      bubble.textContent = QUIPS[quip];
+      avatar.classList.remove("is-waving");
+      void avatar.offsetWidth; // restart the wiggle on repeated clicks
+      avatar.classList.add("is-waving", "is-talking");
+      window.clearTimeout(hideTimer);
+      hideTimer = window.setTimeout(() => avatar.classList.remove("is-talking"), 2200);
+    });
+  });
+</script>
+
+<style>
+  .avatar-btn img {
+    transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .avatar-btn:hover img {
+    transform: translateY(-4px) rotate(-2deg);
+  }
+
+  .avatar-btn.is-waving img {
+    animation: wiggle 0.5s ease;
+  }
+
+  .avatar-bubble {
+    opacity: 0;
+    transform: translate(-50%, 6px);
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+
+  .avatar-btn.is-talking .avatar-bubble {
+    opacity: 1;
+    transform: translate(-50%, -100%);
+  }
+
+  @keyframes wiggle {
+    25% { transform: rotate(-5deg); }
+    50% { transform: rotate(4deg); }
+    75% { transform: rotate(-2deg); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .avatar-btn img,
+    .avatar-bubble {
+      transition: none;
+    }
+
+    .avatar-btn.is-waving img {
+      animation: none;
+    }
+  }
+</style>
