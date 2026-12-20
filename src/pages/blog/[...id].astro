@@ -51,7 +51,7 @@ const { Content, headings } = await render(post);
 const description = post.data.description || truncateText(stripMarkdown(post.body || ""));
 ---
 
-<Layout title={post.data.title} description={description} image={`/og/blog--${post.id}.png`}>
+<Layout title={post.data.title} description={description} image={`/og/blog--${post.id}.png`} article={{ published: post.data.date, tags: post.data.tags }}>
   <Container>
     <div class="animate">
       <BackToPrevious href="/blog">Back to blog</BackToPrevious>

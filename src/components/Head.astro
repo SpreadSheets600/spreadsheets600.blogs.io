@@ -25,14 +25,35 @@ interface Props {
   title: string;
   description: string;
   image?: string;
+  article?: { published: Date; tags?: string[] };
 }
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 
-const { title, description, image } = Astro.props;
+const { title, description, image, article } = Astro.props;
 const ogImage = image || "/og/home.png";
 const ogImageUrl = new URL(ogImage, Astro.site);
 const siteName = "SpreadSheets600";
+const author = { "@type": "Person", name: "Soham Maity", alternateName: "SpreadSheets600", url: "https://spreadsheets600.xyz" };
+const jsonLd = article
+  ? {
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      headline: title,
+      description,
+      image: ogImageUrl.href,
+      datePublished: article.published.toISOString(),
+      keywords: article.tags?.join(", "),
+      mainEntityOfPage: canonicalURL.href,
+      author,
+    }
+  : {
+      "@context": "https://schema.org",
+      "@type": "Blog",
+      name: siteName,
+      url: Astro.site?.href,
+      author,
+    };
 ---
 
 <!-- Global Metadata -->
@@ -53,7 +74,9 @@ const siteName = "SpreadSheets600";
 <meta name="description" content={description} />
 
 <!-- Open Graph / Facebook -->
-<meta property="og:type" content="article" />
+<meta property="og:type" content={article ? "article" : "website"} />
+<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+<link rel="alternate" type="application/rss+xml" title={siteName} href="/rss.xml" />
 <meta property="og:url" content={Astro.url} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
