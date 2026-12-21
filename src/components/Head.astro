@@ -33,6 +33,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 const { title, description, image, article } = Astro.props;
 const ogImage = image || "/og/home.png";
 const ogImageUrl = new URL(ogImage, Astro.site);
+if (ogImage.startsWith("/og/")) ogImageUrl.searchParams.set("v", "2");
 const siteName = "SpreadSheets600";
 const author = { "@type": "Person", name: "Soham Maity", alternateName: "SpreadSheets600", url: "https://spreadsheets600.xyz" };
 const jsonLd = article
@@ -59,9 +60,9 @@ const jsonLd = article
 <!-- Global Metadata -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<link rel="icon" href="/favicon.ico" sizes="48x48" />
-<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="icon" href="/favicon.ico?v=2" sizes="16x16 32x32 48x48 64x64" />
+<link rel="icon" type="image/png" sizes="64x64" href="/avatar-icon.png" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
 <link rel="manifest" href="/site.webmanifest" />
 <meta name="generator" content={Astro.generator} />
 

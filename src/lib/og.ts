@@ -15,7 +15,7 @@ const PAD = 80;
 // sharp/pango cannot load .woff, hence the TTF copies of the site's Poppins.
 const BOLD = path.resolve("src/assets/fonts/Poppins-Bold.ttf");
 const MEDIUM = path.resolve("src/assets/fonts/Poppins-Medium.ttf");
-const AVATAR = path.resolve("src/assets/avatar.png");
+const AVATAR = path.resolve("public/soham-avatar.png");
 
 const LABEL: Record<OGOptions["type"], string> = {
   Blog: "Blog post",
@@ -42,7 +42,7 @@ const text = (value: string, fontfile: string, size: number, alpha: number, widt
     .png()
     .toBuffer({ resolveWithObject: true });
 
-// Same mark as the favicon: a selected spreadsheet cell with its fill handle, over a faint grid.
+// Blog mark: a selected spreadsheet cell with its fill handle, over a faint grid.
 const background = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">
   <rect width="${W}" height="${H}" fill="#0a0a0a"/>
   <g stroke="#fff" stroke-opacity=".045" stroke-width="1.5">
@@ -70,6 +70,7 @@ export async function renderOGImage({ title, type, tags = [] }: OGOptions): Prom
   // Text layers render one at a time: registering font files from parallel renders races and falls back to a system font.
   const label = await text(`SpreadSheets600  ·  ${LABEL[type]}`, MEDIUM, 22, 60, 800);
   const footer = await text(tags.length ? tags.slice(0, 4).map((tag) => `#${tag}`).join("   ") : "blogs.spreadsheets600.xyz", MEDIUM, 22, 45, 900);
+  const subtitle = type === "Home" ? await text("Writing about Linux, code, games and anime.", MEDIUM, 30, 65, 960) : null;
   const avatar = await sharp(AVATAR)
     .resize(112, 112, { kernel: "nearest" })
     .composite([{ input: Buffer.from('<svg width="112" height="112"><rect width="112" height="112" rx="22"/></svg>'), blend: "dest-in" }])
@@ -80,7 +81,8 @@ export async function renderOGImage({ title, type, tags = [] }: OGOptions): Prom
     .composite([
       { input: label.data, left: PAD + 68, top: PAD + 24 - Math.round(label.info.height / 2) },
       { input: avatar, left: W - PAD - 112, top: PAD - 8 },
-      { input: titleImage.data, left: PAD, top: Math.round((H - titleImage.info.height) / 2) + 10 },
+      { input: titleImage.data, left: PAD, top: Math.round((H - titleImage.info.height) / 2) + (subtitle ? -30 : 10) },
+      ...(subtitle ? [{ input: subtitle.data, left: PAD, top: 350 }] : []),
       { input: footer.data, left: PAD, top: H - PAD - footer.info.height + 6 },
     ])
     .png()

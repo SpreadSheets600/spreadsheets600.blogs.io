@@ -1,3 +1,4 @@
+import { BLOG_HEADING } from "@consts";
 import { getCollection } from "astro:content";
 import { renderOGImage } from "@lib/og";
 import type { APIRoute, GetStaticPaths } from "astro";
@@ -51,7 +52,7 @@ export const getStaticPaths = (async () => {
   const homePath = {
     params: { slug: "home" },
     props: {
-      title: "Notes & rambles",
+      title: BLOG_HEADING,
       type: "Home" as const,
       tags: [],
     } satisfies OGProps,

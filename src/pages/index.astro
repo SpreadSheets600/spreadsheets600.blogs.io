@@ -1,7 +1,7 @@
 ---
 import Layout from "@layouts/Layout.astro";
 import Container from "@components/Container.astro";
-import { HOME, PORTFOLIO_URL, SITE } from "@consts";
+import { BLOG_HEADING, HOME, PORTFOLIO_URL, SITE } from "@consts";
 import ArrowCard from "@components/ArrowCard.astro";
 import Link from "@components/Link.astro";
 import SocialLinks from "@components/SocialLinks.astro";
@@ -33,7 +33,7 @@ const prompts: CollectionEntry<"prompts">[] = (
     <div class="space-y-16" data-pagefind-ignore>
       <section class="animate grid items-center gap-10 py-4 sm:py-8 lg:grid-cols-[1fr_auto] lg:gap-16">
         <div class="order-2 flex flex-col items-center text-center lg:order-1 lg:items-start lg:text-left">
-          <h1 class="text-4xl font-bold leading-[1.05] tracking-tight text-white sm:text-6xl">Notes &amp; rambles</h1>
+          <h1 class="text-4xl font-bold leading-[1.05] tracking-tight text-white sm:text-6xl">{BLOG_HEADING}</h1>
           <p class="mt-5 max-w-xl text-base text-white/75 sm:text-lg">
             Where I write about <strong class="font-medium text-white">Linux</strong>, <strong class="font-medium text-white">code</strong>, <strong class="font-medium text-white">games</strong> and <strong class="font-medium text-white">anime</strong>, and keep the links and prompts worth coming back to.
           </p>
@@ -44,7 +44,7 @@ const prompts: CollectionEntry<"prompts">[] = (
         </div>
         <div class="order-1 flex justify-center lg:order-2">
           <button type="button" id="avatar" class="avatar-btn relative rounded-3xl outline-none focus-visible:ring-2 focus-visible:ring-white/40" aria-label="Say hi">
-            <img src="https://avatars.githubusercontent.com/u/115402296?v=4&s=480" width="240" height="240" alt="SpreadSheets600's pixel-art avatar" class="h-36 w-36 rounded-3xl object-cover ring-1 ring-white/15 sm:h-48 sm:w-48 lg:h-56 lg:w-56" style="image-rendering: pixelated" />
+            <img src="/soham-avatar.png" width="240" height="240" alt="SpreadSheets600's pixel-art avatar" class="h-36 w-36 rounded-3xl object-cover ring-1 ring-white/15 sm:h-48 sm:w-48 lg:h-56 lg:w-56" style="image-rendering: pixelated" />
             <span id="avatar-bubble" class="avatar-bubble absolute -top-3 left-1/2 whitespace-nowrap rounded-xl border border-white/15 bg-black/80 px-3 py-1.5 text-xs text-white shadow-lg backdrop-blur" aria-live="polite"></span>
           </button>
         </div>

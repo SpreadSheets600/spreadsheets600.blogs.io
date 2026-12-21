@@ -1,3 +1,4 @@
+export const BLOG_HEADING = "Notes & rambles";
 import type { Metadata, Site, Socials } from "@types";
 
 export const PORTFOLIO_URL = "https://spreadsheets600.xyz";
