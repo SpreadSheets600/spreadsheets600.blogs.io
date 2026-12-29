@@ -5,8 +5,7 @@
 /prompts https://spreadsheets600.xyz/blog#prompts 301
 /prompts/ https://spreadsheets600.xyz/blog#prompts 301
 /tags https://spreadsheets600.xyz/blog 301
-/sitemap-index.xml https://spreadsheets600.xyz/sitemap.xml 301
-/sitemap-0.xml https://spreadsheets600.xyz/sitemap.xml 301
+/sitemap-index.xml https://spreadsheets600.xyz/sitemap-0.xml 301
 /blog/ https://spreadsheets600.xyz/blog 301
 /tags/* https://spreadsheets600.xyz/blog 301
 /blog/:id/ https://spreadsheets600.xyz/blog/:id 301
