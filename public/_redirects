@@ -1,0 +1,15 @@
+# The blog now lives on the main site. Pages that moved elsewhere come first, everything else keeps its path.
+/ https://spreadsheets600.xyz/blog 301
+/links https://spreadsheets600.xyz/blog#links 301
+/links/ https://spreadsheets600.xyz/blog#links 301
+/prompts https://spreadsheets600.xyz/blog#prompts 301
+/prompts/ https://spreadsheets600.xyz/blog#prompts 301
+/tags https://spreadsheets600.xyz/blog 301
+/sitemap-index.xml https://spreadsheets600.xyz/sitemap.xml 301
+/sitemap-0.xml https://spreadsheets600.xyz/sitemap.xml 301
+/blog/ https://spreadsheets600.xyz/blog 301
+/tags/* https://spreadsheets600.xyz/blog 301
+/blog/:id/ https://spreadsheets600.xyz/blog/:id 301
+/links/:id/ https://spreadsheets600.xyz/links/:id 301
+/prompts/:id/ https://spreadsheets600.xyz/prompts/:id 301
+/* https://spreadsheets600.xyz/:splat 301
